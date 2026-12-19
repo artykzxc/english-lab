@@ -89,7 +89,7 @@ export function Shell({page, children}: {page: string; children: ReactNode}) {
     <footer className="site-footer">
       <div className="wrap"><div>English Lab <span>·</span> Academic Edition v1.0.0</div>
         <a href="#/portfolio"><FileText size={16}/>Academic Workbook</a>
-        <div lang="ru">Асанов Артык</div>
+        <div lang="ru">{page ? 'Асанов Артык' : 'Пользователь'}</div>
       </div>
     </footer>
   </>

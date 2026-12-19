@@ -1,4 +1,5 @@
-import type { Exercise, Paper, ResponseRecord, UnitId, Verdict } from './model.ts'
+import { bi, type Exercise, type Paper, type ResponseRecord, type UnitId, type Verdict } from './model.ts'
+import { languageCues, shortFeedback, writingCues, type Cue } from './feedback.ts'
 import { exam } from '../content/exercises.ts'
 
 export function normalise(text: string): string {
@@ -49,45 +50,52 @@ export function ready(task: Exercise, answer: string): boolean {
 }
 
 export function writingTips(answer: string, unit: UnitId): string[] {
-  const tips: string[] = []
+  return writingCues(answer,unit).map(c=>c.en)
+}
+
+export function feedback(task: Exercise, answer: string): Cue {
+  const guidance = (code: string, en: string, ru: string) => ({code, ...bi(en,ru)})
+  if (task.pairs) {
+    const wrong = splitPairs(answer, task.pairs.length).flatMap((v, i) => v === task.pairs![i][1] ? [] : [task.pairs![i][0]]).join(', ')
+    return guidance('match','Check these pairs again. Start with '+wrong+'.', 'Проверь соответствия ещё раз. Начни с '+wrong+'.')
+  }
+  if (task.format==='Order') {
+    const words = normalise(answer).split(' ')
+    const index = Math.max(...task.answers.map(key=>{
+      const expected = normalise(key).split(' ')
+      return words.findIndex((w,i)=>w!==expected[i])
+    }))
+    const n = Math.max(0,index)+1
+    return { ...guidance('order','Read from the beginning. Check word '+n+' and the words next to it.',
+      'Прочитай с начала. Проверь слово на позиции '+n+' и соседние слова.'), evidence:answer.split(' ')[n-1] }
+  }
+  if (task.format==='Gap' || task.format==='Choice') {
+    return {code:'rule', ...shortFeedback(task,answer)}
+  }
+  const specific = languageCues(answer)[0]
+  if (specific) return specific
   const s = expand(answer)
-  if (!/^[A-Z]/.test(answer.trim())) tips.push('Start the sentence with a capital letter.')
-  if (!/[.?!]$/.test(answer.trim())) tips.push('Check the punctuation at the end.')
-  if (/\bi\b/.test(answer)) tips.push('Write the pronoun I with a capital letter.')
-  if (/\b(i|he|she|it) were\b|\b(we|you|they) was\b/.test(s)) tips.push('Check was and were against the subject.')
-  if (/\b(he|she|it) (are|am)\b|\b(you|they|we) (is|am)\b|\bi (is|are)\b/.test(s)) tips.push('Does the present form of be match the subject?')
-  if (/\b(did|did not) (was|were|took|made|found|thought|told|kept|left|felt|began|chose)\b/.test(s)) tips.push('After did, check for a base form. Use was or were without did.')
-  if (/\b(have|has) (took|began|chose)\b/.test(s)) tips.push('Check the past participle after have or has.')
-  if (/\bnot\b.*\b(nobody|nothing|nowhere|no one)\b/.test(s)) tips.push('Look for two negatives. Would an any- word work here?')
-  if (/\b(everyone|everybody|everything|somebody|someone|nobody|no one) (are|were|have)\b/.test(s)) tips.push('An indefinite pronoun usually takes a singular verb.')
-  if (unit === 1 && !/\b(it|weather)\b/.test(s)) tips.push('For a weather description, consider starting with It.')
-  if (unit === 2 && /\bmore (better|worse|taller|bigger|faster|longer|colder)\b/.test(s)) tips.push('Use just one comparative marker.')
-  if (unit === 3 && /^(me|her|them|him|us) /.test(s)) tips.push('Is the first pronoun the subject? Check its form.')
-  if (unit === 7 && !/\b(was|were)\b/.test(s)) tips.push('Does your sentence use a past form of be?')
-  return tips
+  const key = expand(task.answers[0] || '')
+  if (/^(?:was|were|is|are) /.test(key) && !/^(?:was|were|is|are) /.test(s)) {
+    return guidance('inversion','A yes/no question with be starts with the verb. Find the subject and move the verb in front of it.',
+      'Общий вопрос с be начинается с глагола. Найди подлежащее и перенеси глагол перед ним.')
+  }
+  if (/\b(?:yesterday|last night)\b/.test(key) && /\b(?:is|am|are)\b/.test(s) && !/\b(?:is|am|are)\b/.test(key)) {
+    return guidance('time','The task puts the event in the past. Which past form of be matches your subject?',
+      'По условию событие произошло в прошлом. Какая прошедшая форма be подходит к подлежащему?')
+  }
+  if (task.answers.length && task.answers.every(a=>/\bnot\b/.test(expand(a))) && !/\bnot\b/.test(s)) {
+    return guidance('negative','The task asks for a negative. Find the verb that carries the tense. Where can you put not?',
+      'Нужно отрицание. Найди глагол, который выражает время. Куда поставить not?')
+  }
+  if (task.format==='Translate' || task.format==='Transform') return guidance('meaning',
+    'This wording differs from the key. Check the meaning, time and required words. If you meant the same thing, discuss your version with a teacher.',
+    'Формулировка отличается от ключа. Проверь смысл, время и обязательные слова. Если смысл сохранён, обсуди свой вариант с преподавателем.')
+  return {code:'rule', ...task.help}
 }
 
 export function explain(task: Exercise, answer: string): string {
-  const s = expand(answer)
-  const tip = writingTips(answer, task.unit).find(t => !/capital|punctuation/.test(t))
-  if (tip) return tip
-  if (task.pairs) {
-    const wrong = splitPairs(answer, task.pairs.length).flatMap((v, i) => v === task.pairs![i][1] ? [] : [task.pairs![i][0]])
-    return 'Check the connections for ' + wrong.join(', ') + '.'
-  }
-  if (task.format === 'Order') {
-    const index = task.answers.reduce((best, key) => {
-      const words = normalise(key).split(' ')
-      const mismatch = normalise(answer).split(' ').findIndex((w, i) => w !== words[i])
-      return Math.max(best, mismatch)
-    }, 0)
-    return 'Check the word in position ' + (index + 1) + '. Read the whole phrase aloud.'
-  }
-  if (task.unit === 1 && /\b(is|am|are)\b/.test(s) && /yesterday|last night/i.test(task.prompt)) return 'The time expression points to the past. Use the past form with it.'
-  if (task.unit === 2 && /\bthan\b/.test(s) && /\w+est\b/.test(s)) return 'Than introduces a second item. Look for a comparative form.'
-  if (task.unit === 6 && task.id.startsWith('verbs')) return 'Try saying the three forms together, then choose the requested form.'
-  if (task.format === 'Translate' || task.format === 'Transform') return 'This wording does not match the key. Check the meaning, required words and tense.'
-  return 'Check your answer against this rule.'
+  return feedback(task,answer).en
 }
 
 export function mark(task: Exercise, answer: string): ResponseRecord {

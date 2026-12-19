@@ -38,9 +38,9 @@ function Hero() {
     <img className="hero-art" src={coverArt} alt="" fetchPriority="high" />
     <div className="hero-copy">
       <div className="edition"><GraduationCap strokeWidth={1.8} size={23}/>Academic Edition<span/></div>
-      <h1>Welcome, <em>Artyk!</em></h1>
+      <h1>Welcome, <em>User!</em></h1>
       <p>Learn English. Build sentences. Master grammar.</p>
-      <Russian>Изучай английский, составляй предложения и осваивай грамматику.</Russian>
+      <Russian>Добро пожаловать, пользователь! Изучай английский, составляй предложения и осваивай грамматику.</Russian>
       <div className="actions">
         <ArrowLink href={finished ? '#/assessment' : lessonLink(unit,step)}>{finished ? 'Final assessment' : started ? 'Continue learning' : 'Start learning'}</ArrowLink>
         <a href="#/practice/quick" className="btn secondary"><Zap size={18}/>Quick practice</a>

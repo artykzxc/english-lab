@@ -7,7 +7,7 @@ import { pad, type Paper, type ResponseRecord } from '../engine/model.ts'
 import { byUnit, total, when } from '../engine/progress.ts'
 import { go, lessonLink, useApp } from '../components/context.tsx'
 import { ArrowLink, Both, Confirm, Meter, PageHead, Russian } from '../components/ui.tsx'
-import { AnswerInput, Prompt, WritingTips, names } from '../components/Exercises.tsx'
+import { AnswerInput, Correction, Prompt, WritingTips, names } from '../components/Exercises.tsx'
 import { Plate } from '../art/Plates.tsx'
 
 const manualCount = exam.filter(q=>q.format==='Write').length
@@ -30,7 +30,7 @@ export function ResponseDetail({row}: {row:ResponseRecord}) {
     </div>
     <p><strong>{task.prompt}</strong></p>
     <div>Your answer · <span>{row.answer}</span></div>
-    {verdict==='incorrect' && <><p>One answer · <b>{task.answers[0]}</b></p><p className="muted"><Both text={task.help}/></p></>}
+    {verdict==='incorrect' && <><p>One answer · <b>{task.answers[0]}</b></p><Correction task={task} value={row.answer}/></>}
     {verdict==='pending' && <WritingTips task={task} value={row.answer}/>}
   </article>
 }

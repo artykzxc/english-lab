@@ -13,9 +13,9 @@ const lessons: Record<UnitId, Omit<Unit, 'id' | 'examples'>> = {
     goal: bi('Describe the weather now and yesterday. Ask a friend what it was like.', 'Опиши погоду сегодня и вчера. Спроси друга, какой она была.'),
     words: weather.map(([en, ru], i) => word(1, en, ru, i)),
     rules: [
-      rule('Start with it', 'It + is + sunny.', 'English needs a subject here. Use it for the weather, then is and an adjective. It is can become it’s.', 'В английском нужно подлежащее. Для погоды используем it, затем is и прилагательное. It is можно сократить до it’s.'),
+      rule('Start with it', 'It + is + sunny.', 'English needs a subject here. Use “it” for the weather, then “is” and an adjective. You can shorten “it is” to “it’s”.', 'В английском нужно подлежащее. Для погоды используем it, затем is и прилагательное. It is можно сократить до it’s.'),
       rule('Move into the past', 'It was sunny yesterday.', 'For yesterday, replace is with was. The adjective stays the same.', 'Для вчерашнего дня замени is на was. Прилагательное не меняется.'),
-      rule('Ask about the weather', 'How is the weather?', 'What is the weather like? also asks for a description. For the past, ask “What was the weather like yesterday?”', 'Вопрос с like просит описать погоду. Для прошедшего времени используй was.'),
+      rule('Ask about the weather', 'How is the weather?', '“What is the weather like?” also asks for a description. For the past, ask “What was the weather like yesterday?”', 'Вопрос с like просит описать погоду. Для прошедшего времени используй was.'),
       rule('Check one detail', 'Was it windy? — Yes, it was.', 'Move is or was before it for a yes or no question. For a negative, add not after the verb.', 'В общем вопросе поставь is или was перед it. Для отрицания поставь not после глагола.'),
     ],
     recap: bi('Say it, choose is or was, then name a condition. Change only the time and try again.', 'Начни с it, выбери is или was и назови погоду. Поменяй только время и повтори.'),

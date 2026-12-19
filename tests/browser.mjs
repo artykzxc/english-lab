@@ -1,3 +1,4 @@
+import {writingChecks} from './writing.mjs'
 import {featureChecks} from './features.mjs'
 import {courseChecks} from './course.mjs'
 import {offlineChecks} from './offline.mjs'
@@ -11,6 +12,7 @@ await mkdir('artifacts',{recursive:true})
 await withApp(async (browser, url) => {
   await offlineChecks(browser)
   await featureChecks(browser,url)
+  await writingChecks(browser,url)
   await courseChecks(browser,url)
   const page = await browser.newPage({reducedMotion:'reduce'})
   const errors=[]

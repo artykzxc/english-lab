@@ -2,7 +2,8 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { ArrowRight, Check, CircleAlert, CircleCheck, Eraser, Eye, Lightbulb, NotebookPen, RotateCcw, Undo2 } from 'lucide-react'
 import { getUnit } from '../content/course.ts'
 import { type Exercise, type Format, type ResponseRecord } from '../engine/model.ts'
-import { explain, mark, ready, shuffled, splitPairs, tokens, writingTips } from '../engine/check.ts'
+import { writingCues, type Cue } from '../engine/feedback.ts'
+import { feedback, mark, ready, shuffled, splitPairs, tokens } from '../engine/check.ts'
 import { useApp } from './context.tsx'
 import { Both, Meter, Russian, Say } from './ui.tsx'
 import { quiet } from './Motion.tsx'
@@ -92,11 +93,21 @@ export function AnswerInput(props:InputProps) {
   return <input className="answer-input" {...input} onChange={e=>change(e.target.value)}/>
 }
 
+function CueText({cue}: {cue:Cue}) {
+  return <>{cue.evidence && <mark>{cue.evidence}</mark>} <Both text={cue}/></>
+}
+export function Correction({task,value}: {task:Exercise;value:string}) {
+  const cue = feedback(task,value)
+  return <>
+    <p className="diagnosis"><CueText cue={cue}/></p>
+    {task.help.en!==cue.en && <p className="muted"><Both text={task.help}/></p>}
+  </>
+}
 export function WritingTips({task,value}: {task:Exercise;value:string}) {
-  const tips = writingTips(value,task.unit)
+  const tips = writingCues(value,task.unit)
   return <div className="writing-tips">
     <b>Local checks</b>
-    {tips.length ? <ul>{tips.map(t=><li key={t}>{t}</li>)}</ul> : <p>No issues found by the limited checks. Meaning and grammar still need review.</p>}
+    {tips.length ? <ul>{tips.map(t=><li key={t.code}><CueText cue={t}/></li>)}</ul> : <p>Read it aloud. Check the meaning and the task with a teacher.<Russian>Прочитай вслух и проверь с преподавателем смысл и соответствие заданию.</Russian></p>}
   </div>
 }
 export function Prompt({task, final=false}: {task: Exercise; final?:boolean}) {
@@ -201,8 +212,7 @@ function TaskForm({task,demo,record,advance,nextLabel,hints}:{
           <WritingTips task={task} value={value}/>
         </> : <>
           <strong>{locked?'Correct':'Try again'}</strong>
-          {!locked && <p>{explain(task,value)}</p>}
-          <p><Both text={task.help}/></p>
+          {locked ? <p><Both text={task.help}/></p> : <Correction task={task} value={value}/>}
           {locked && <div className="inline answer-model"><span>{answer}</span>{task.format!=='Match'&&<Say text={answer}/>}</div>}
         </>}
       </div>
@@ -210,7 +220,12 @@ function TaskForm({task,demo,record,advance,nextLabel,hints}:{
     {show&&!locked && <div className="notice"><b>One answer</b> {answer}</div>}
     <div className="actions">
       {locked ? <button className="btn primary" type="submit">{nextLabel}<ArrowRight size={17}/></button> :
-        result ? <button className="btn primary" type="button" onClick={()=>{change('');setShow(false)}}><RotateCcw size={16}/>Try again</button> :
+        result ? <button className="btn primary" type="button" onClick={e=>{
+          const editor=e.currentTarget.form?.querySelector<HTMLInputElement>('.answer-input')
+          change(editor ? value : '')
+          setShow(false)
+          editor?.focus()
+        }}><RotateCcw size={16}/>Try again</button> :
         <button className="btn primary" disabled={!canSubmit} type="submit">{task.format==='Write'?<><NotebookPen size={18}/>{demo?'Discuss sentence':'Save sentence'}</>:<><Check size={17}/>Check answer</>}</button>}
       {!locked && hints && task.format!=='Write' && <button type="button" className="btn ghost" aria-expanded={hint} onClick={()=>setHint(!hint)}>
         <Lightbulb size={17}/>{hint?'Hide hint':'Hint'}</button>}
