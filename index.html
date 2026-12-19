@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f8f5ed" />
+    <meta name="description" content="Explore seven English grammar lessons, build sentences and practise with an interactive academic workbook." />
+    <link rel="icon" href="./book.svg" type="image/svg+xml" />
+    <title>English Lab · Academic Edition</title>
+  </head>
+  <body>
+    <div id="root"><p style="font: 18px Georgia, serif; text-align: center; padding: 3rem;">Opening English Lab…</p></div>
+    <noscript>Enable JavaScript to open the interactive lessons.</noscript>
+    <script>
+      const loadFailed = () => {
+        const root = document.getElementById('root')
+        if (root && !root.hasAttribute('data-ready')) {
+          root.innerHTML = '<p style="text-align:center;padding:3rem">English Lab could not load. <a href="">Reload the page</a>.</p>'
+        }
+      }
+      window.addEventListener('error', event => { if (event.target instanceof HTMLScriptElement) loadFailed() }, true)
+      window.addEventListener('vite:preloadError', loadFailed)
+    </script>
+    <script type="module" src="./src/main.tsx"></script>
+  </body>
+</html>

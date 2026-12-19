@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.vite/
+artifacts/
+playwright-report/
+test-results/
+*.local
+.env*
+.DS_Store
+english-lab-progress*.json
+.english-lab/
