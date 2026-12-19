@@ -160,7 +160,7 @@ async function learner(page,url) {
   await page.getByRole('link',{name:'Choose topic & level'}).click()
   await page.getByRole('combobox',{name:'Module',exact:true}).selectOption('1')
   await page.getByRole('combobox',{name:'Difficulty',exact:true}).selectOption('3')
-  await page.getByText(/Production/).waitFor()
+  await page.getByText("Independent writing·Production", { exact: true }).waitFor()
   await page.goto(url+'#/sentence/gap')
   const answer=page.getByRole('textbox',{name:'Your answer'})
   await click(page,'Hint')

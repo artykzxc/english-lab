@@ -9,3 +9,5 @@ test-results/
 .DS_Store
 english-lab-progress*.json
 .english-lab/
+
+.idea/
