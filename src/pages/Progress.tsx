@@ -2,11 +2,13 @@ import { useState } from 'react'
 import { ArrowRight, ChevronDown, Clock3 } from 'lucide-react'
 import { byTask } from '../content/exercises.ts'
 import { course, getUnit } from '../content/course.ts'
+import { predictionKey, predictions } from '../content/predictions.ts'
 import { pad, steps, type UnitId } from '../engine/model.ts'
-import { byUnit, courseStats, ownWork, timeline, toReview, total, unitSteps, when } from '../engine/progress.ts'
+import { byUnit, courseStats, ownWork, timeline, toReview, tryAlone, total, unitSteps, when } from '../engine/progress.ts'
 import { useApp } from '../components/context.tsx'
 import { ArrowLink, Meter, PageHead, Russian, UnitSelect } from '../components/ui.tsx'
 import { ResponseDetail, ScoreLine } from './Assessment.tsx'
+import { NotebookLink } from './Corrections.tsx'
 import { ProgressFiles } from './Settings.tsx'
 
 export function ProgressPage() {
@@ -16,7 +18,10 @@ export function ProgressPage() {
   const [filter,setFilter] = useState('')
   const rows = timeline(data)
   const stats = courseStats(data)
+  const solved=data.predictions??[]
+  const nextExperiment=course.find(u=>predictions[u.id].some((_,i)=>!solved.includes(predictionKey(u.id,i))))
   const mistakes = toReview(data)
+  const followUp = tryAlone(data)
   const units = [...new Set(mistakes.map(q=>q.unit))]
   const completed = new Set(data.attempts.filter(r=>r.verdict!=='incorrect').map(r=>r.task))
   const history = (unit?byUnit(rows,unit):rows).filter(r=>!filter||r.verdict===filter)
@@ -37,6 +42,16 @@ export function ProgressPage() {
             </a>
           })}
         </div>
+        <div className="row">
+          <div>
+            <b>Predict &amp; explain · {solved.length} / 21</b>
+            <p className="muted small-text">Optional lab challenges. Choose both the pattern and its reason. Tracked separately from your score.
+              <Russian>Дополнительные задания лабораторий. Выбери форму и объяснение. В оценку не входят.</Russian></p>
+          </div>
+          <a className="text-link" href={'#/lesson/'+(nextExperiment?.id??1)+'/explore/predict'}>
+            {nextExperiment?'Next challenge':'Revisit challenges'} <ArrowRight size={16}/>
+          </a>
+        </div>
       </section>
       <section className="panel flow">
         <div className="row"><h2>Practice attempts</h2><b>{completed.size} distinct tasks completed</b></div>
@@ -53,6 +68,13 @@ export function ProgressPage() {
             <ArrowLink href="#/practice/review">Review mistakes</ArrowLink>
           </> : <><p className="muted">{rows.length?'No unresolved mistakes.':'After your first practice session, unresolved mistakes will appear here.'}</p>
             <ArrowLink href="#/practice">Practice Studio</ArrowLink></>}
+          {!!followUp.length && <div className="flow independence">
+            <h3>Try without help</h3>
+            <p>You solved {followUp.length} {followUp.length===1?'task':'tasks'} after opening a hint or a model. Try again from memory.
+              <Russian>Последний верный ответ был с подсказкой или образцом. Попробуй ещё раз по памяти.</Russian></p>
+            <ArrowLink href="#/practice/independent" kind="secondary small">Retry independently</ArrowLink>
+          </div>}
+          <NotebookLink/>
           <p className="small-text muted">A correct retry removes that question from review. Your earlier attempts stay in history.</p>
         </section>
         <section className="panel flow">
@@ -82,6 +104,7 @@ export function ProgressPage() {
           <summary><span className="inline"><Clock3 size={16}/>{when(r.at)}</span><b>{getUnit(byTask.get(r.task)!.unit).title}</b>
             <span className={'badge '+r.verdict}>{r.verdict==='pending'?'Teacher review':r.verdict}</span>
             <ChevronDown size={18}/></summary>
+          {r.support && <p className="muted">{r.support==='model'?'Model viewed':'Hint used'}</p>}
           <ResponseDetail row={r}/>
         </details>)}</div>
         {limit<history.length && <button className="btn secondary" onClick={()=>setLimit(limit+10)}>Show more</button>}

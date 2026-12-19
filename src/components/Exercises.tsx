@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { ArrowRight, Check, CircleAlert, CircleCheck, Eraser, Eye, Lightbulb, NotebookPen, RotateCcw, Undo2 } from 'lucide-react'
 import { getUnit } from '../content/course.ts'
-import { type Exercise, type Format, type ResponseRecord } from '../engine/model.ts'
-import { writingCues, type Cue } from '../engine/feedback.ts'
+import { taskTopics, type Exercise, type Format, type ResponseRecord, type Support } from '../engine/model.ts'
+import { assignmentCues, writingCues, type Cue } from '../engine/feedback.ts'
 import { feedback, mark, ready, shuffled, splitPairs, tokens } from '../engine/check.ts'
 import { useApp } from './context.tsx'
 import { Both, Meter, Russian, Say } from './ui.tsx'
@@ -103,9 +103,12 @@ export function Correction({task,value}: {task:Exercise;value:string}) {
     {task.help.en!==cue.en && <p className="muted"><Both text={task.help}/></p>}
   </>
 }
-export function WritingTips({task,value}: {task:Exercise;value:string}) {
-  const tips = writingCues(value,task.unit)
+export function WritingTips({task,value,revision=false}: {task:Exercise;value:string;revision?:boolean}) {
+  const brief=revision?[]:assignmentCues(task,value)
+  const tips=writingCues(value,revision?undefined:task.unit).filter(t=>t.code!=='end'||!brief.some(c=>c.code==='question-mark'))
   return <div className="writing-tips">
+    {!!brief.length && <div className="brief-reminder"><b>Check the task</b>
+      <ul>{brief.map(t=><li key={t.code}><CueText cue={t}/></li>)}</ul></div>}
     <b>Local checks</b>
     {tips.length ? <ul>{tips.map(t=><li key={t.code}><CueText cue={t}/></li>)}</ul> : <p>Read it aloud. Check the meaning and the task with a teacher.<Russian>Прочитай вслух и проверь с преподавателем смысл и соответствие заданию.</Russian></p>}
   </div>
@@ -146,13 +149,17 @@ export function PracticeSet({list,onFinish,doneLabel,demo=false,heading,onDone,h
     section.current?.focus({preventScroll:true})
   }
   const restart = () => {setFinished(false);setMistakes(0);setIndex(0)}
-  const record = (result: ResponseRecord) => {
+  const record = (result: ResponseRecord, support?:Support) => {
     const at = Date.now()
     if (result.verdict==='incorrect') setMistakes(n=>n+1)
     if (!demo) setData(p=>{
       const notes = {...p.notes}
-      if (current.format==='Write') delete notes[current.id]
-      return {...p,notes,attempts:[{...result,at},...p.attempts]}
+      const reasonDrafts={...p.reasonDrafts}
+      const reason=current.format==='Write'?reasonDrafts[current.id]?.trim():undefined
+      delete notes[current.id]
+      delete reasonDrafts[current.id]
+      const entry={...result,at,...(support?{support}:{}),...(reason?{reason}:{})}
+      return {...p,notes,reasonDrafts,attempts:[entry,...p.attempts]}
     })
     if (last && result.verdict!=='incorrect') onDone?.()
   }
@@ -166,7 +173,7 @@ export function PracticeSet({list,onFinish,doneLabel,demo=false,heading,onDone,h
   </div>
   return <div ref={section} tabIndex={-1} className="practice-set">
     {!demo && <div className="set-top">
-      <div className="row"><b>{heading || getUnit(current.unit).title}{current.related ? ' + '+ getUnit(current.related).title : ''}</b>
+      <div className="row"><b>{heading || taskTopics(current).map(id=>getUnit(id).title).join(' + ')}</b>
         <span>{index+1} of {list.length}</span></div>
       <Meter label="Position in practice set" value={Math.round((index+1)*100/list.length)}/>
     </div>}
@@ -176,13 +183,14 @@ export function PracticeSet({list,onFinish,doneLabel,demo=false,heading,onDone,h
 }
 
 function TaskForm({task,demo,record,advance,nextLabel,hints}:{
-  task:Exercise;demo:boolean;record:(r:ResponseRecord)=>void;advance:()=>void;nextLabel:string;hints:boolean
+  task:Exercise;demo:boolean;record:(r:ResponseRecord,support?:Support)=>void;advance:()=>void;nextLabel:string;hints:boolean
 }) {
   const {data,setData} = useApp()
   const [value,setValue] = useState(()=> !demo && task.format==='Write' ? data.notes[task.id] ?? '' : '')
   const [result,setResult] = useState<ResponseRecord>()
   const [hint,setHint] = useState(false)
   const [show,setShow] = useState(false)
+  const [support,setSupport] = useState<Support>()
   const locked = !!result&&result.verdict!=='incorrect'
   const canSubmit = ready(task,value)
   const answer = task.answers[0]
@@ -197,11 +205,21 @@ function TaskForm({task,demo,record,advance,nextLabel,hints}:{
     if (!canSubmit || result) return
     const next = mark(task,value)
     setResult(next)
-    record(next)
+    record(next,support)
   }
   return <form className="task-form" onSubmit={submit}>
     <Prompt task={task}/>
     <AnswerInput task={task} value={value} change={change} locked={locked}/>
+    {task.format==='Write'&&!locked&&!demo&&<details className="explain-writing">
+      <summary>Explain my choice · optional</summary>
+      <label className="field"><span>Which word shows the rule? Why did you use it?
+        <Russian>В каком слове видно правило? Объясни свой выбор по-русски или по-английски.</Russian></span>
+        <input value={data.reasonDrafts?.[task.id]??''} maxLength={180} placeholder="My reason…" onChange={e=>{
+          const reason=e.target.value
+          setData(p=>({...p,reasonDrafts:{...p.reasonDrafts,[task.id]:reason}}))
+        }}/>
+      </label>
+    </details>}
     {hint&&!locked && <div className="notice hint"><Lightbulb size={19}/><div><Both text={task.hint}/></div></div>}
     {result && <div role="status" className={'notice feedback '+(result.verdict==='incorrect'?'caution':'positive')}>
       {result.verdict==='incorrect' ? <CircleAlert/> : <CircleCheck/>}
@@ -213,6 +231,10 @@ function TaskForm({task,demo,record,advance,nextLabel,hints}:{
         </> : <>
           <strong>{locked?'Correct':'Try again'}</strong>
           {locked ? <p><Both text={task.help}/></p> : <Correction task={task} value={value}/>}
+          {locked && support && <p className="small-text">
+            {support==='model'?'After viewing a model.':'After using a hint.'}
+            {!demo && <> Try again later without help in My Progress.<Russian>Позже в My Progress можно повторить задание без подсказки.</Russian></>}
+          </p>}
           {locked && <div className="inline answer-model"><span>{answer}</span>{task.format!=='Match'&&<Say text={answer}/>}</div>}
         </>}
       </div>
@@ -221,15 +243,17 @@ function TaskForm({task,demo,record,advance,nextLabel,hints}:{
     <div className="actions">
       {locked ? <button className="btn primary" type="submit">{nextLabel}<ArrowRight size={17}/></button> :
         result ? <button className="btn primary" type="button" onClick={e=>{
+          // React can reuse this button as the submit control before the click ends.
+          e.preventDefault()
           const editor=e.currentTarget.form?.querySelector<HTMLInputElement>('.answer-input')
           change(editor ? value : '')
           setShow(false)
           editor?.focus()
         }}><RotateCcw size={16}/>Try again</button> :
         <button className="btn primary" disabled={!canSubmit} type="submit">{task.format==='Write'?<><NotebookPen size={18}/>{demo?'Discuss sentence':'Save sentence'}</>:<><Check size={17}/>Check answer</>}</button>}
-      {!locked && hints && task.format!=='Write' && <button type="button" className="btn ghost" aria-expanded={hint} onClick={()=>setHint(!hint)}>
+      {!locked && hints && task.format!=='Write' && <button type="button" className="btn ghost" aria-expanded={hint} onClick={()=>{setHint(!hint);setSupport(s=>s??'hint')}}>
         <Lightbulb size={17}/>{hint?'Hide hint':'Hint'}</button>}
-      {result&&!locked && <button className="btn ghost" type="button" onClick={()=>setShow(!show)}><Eye size={17}/>{show?'Hide answer':'Show one answer'}</button>}
+      {result&&!locked && <button className="btn ghost" type="button" onClick={()=>{setShow(!show);setSupport('model')}}><Eye size={17}/>{show?'Hide answer':'Show one answer'}</button>}
     </div>
   </form>
 }

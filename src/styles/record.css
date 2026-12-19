@@ -117,3 +117,30 @@
 .revision-slide{overflow-wrap:anywhere}
 .revision-slide .panel h2{margin-top:8px}
 .revision-slide .revision-saved h2{margin-bottom:12px}
+
+/* Revision comparisons double as the projection view on the classroom board. */
+.sentence-changes{display:grid;gap:3px;overflow-wrap:anywhere}
+.sentence-changes>div{display:grid;grid-template-columns:minmax(64px,auto) 1fr auto;align-items:center;gap:12px;padding:13px 16px;background:var(--surface);border:1px solid var(--line);border-radius:11px}
+.change-label{font-size:.76em;font-weight:750;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.change-words{white-space:pre-wrap;font:500 1.15em/1.65 var(--serif)}
+.change-words del,.change-words ins{border-radius:4px;box-decoration-break:clone;padding:0 .06em}
+.change-words del{background:var(--red-soft);color:var(--red);text-decoration-thickness:1px}
+.change-words ins{background:var(--green-soft);color:var(--green);text-decoration-thickness:2px;text-underline-offset:3px}
+.version-view{padding:16px 0}
+.version-list{list-style:none;padding:0 0 0 17px;border-inline-start:2px solid var(--line2);overflow-wrap:anywhere}
+.version-list li{position:relative;padding:6px 0}
+.version-list li::before{content:"";width:10px;height:10px;border-radius:100%;background:var(--blue);position:absolute;left:-23px;top:13px}
+.version-list li>b{color:var(--blue);font-size:.84em}
+.version-list p+p{margin-top:2px}
+.version-view select,.reflection input{width:100%}
+.revision form{margin-top:10px}
+.revision .inline>p,.correction-entry{overflow-wrap:anywhere}
+.correction-guidance{padding-left:14px;border-left:3px solid var(--gold)}
+@media(max-width:580px){
+  .sentence-changes>div{grid-template-columns:1fr auto;gap:5px;padding:10px}
+  .change-label{grid-column:1/-1}
+  .version-view label{width:100%}
+  .revision form,.revision-saved{padding:14px}
+}
+.independence{border-radius:14px;padding:16px;background:var(--blue-soft)}
+.independence p{margin-top:8px}

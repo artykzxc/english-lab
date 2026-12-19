@@ -31,6 +31,7 @@ export function ResponseDetail({row}: {row:ResponseRecord}) {
     <p><strong>{task.prompt}</strong></p>
     <div>Your answer · <span>{row.answer}</span></div>
     {verdict==='incorrect' && <><p>One answer · <b>{task.answers[0]}</b></p><Correction task={task} value={row.answer}/></>}
+    {'reason' in row && typeof row.reason==='string' && row.reason && <p className="muted">My explanation · {row.reason}</p>}
     {verdict==='pending' && <WritingTips task={task} value={row.answer}/>}
   </article>
 }

@@ -1,5 +1,6 @@
 import { bi, type Bilingual, type Exercise, type Format, type UnitId } from '../engine/model.ts'
 import { getUnit } from './course.ts'
+import { studioTasks } from './stories.ts'
 import { verbs } from './tables.ts'
 
 type Task = Omit<Exercise, 'id' | 'unit' | 'help' | 'hint'> & { rule: number; note?: Bilingual }
@@ -217,6 +218,71 @@ export const exam: Exercise[] = [
 
 const mix = (id: UnitId, other: UnitId, task: Task) =>
   ({...group(id, [task], 'mixed-' + other)[0], related: other})
+function linked(unit:UnitId,items:[Task,...UnitId[]][]): Exercise[] {
+  const tasks=group(unit,items.map(([task])=>task),'linked')
+  return tasks.map((task,i)=>{
+    const [,related,...others]=items[i]
+    return {...task,related,others}
+  })
+}
+
+const connections:Exercise[]=[
+  ...linked(1,[
+    [choice(2,'Our match was indoors because it ___ stormy yesterday.', ['was','is','were'],
+      bi('Find the subject of the weather clause and the time clue.', 'Найди подлежащее в описании погоды и указание на время.')),7,4],
+    [change(4,'Ask a yes/no question about the whole comparison. “It was colder on Monday than on Tuesday.”',
+      'Was it colder on Monday than on Tuesday?'),7,2],
+    [write(2,'Explain why you stayed in or went out yesterday. Join a past action and the weather with because.',
+      'Объясни, почему вчера ты остался дома или вышел. Свяжи действие в прошлом и погоду союзом because.'),6,7,4],
+  ]),
+  ...linked(2,[
+    [gap(1,'It was windy yesterday, but it is even ___ today. (windy)','windier',
+      bi('Compare two days. Check the final y before adding an ending.', 'Сравни два дня. Проверь конечную y перед добавлением окончания.')),1,7],
+    [fix(5,'They chose the most best photo in the exhibition.', 'They chose the best photo in the exhibition.',
+      bi('The choice happened in the past. Which word already carries the superlative meaning?', 'Выбор сделан в прошлом. Какое слово уже выражает превосходную степень?')),6,3],
+    [translate(1,'Вчера в парке было теплее, чем у озера. (Use it, warmer and lake.)',
+      'It was warmer in the park than by the lake yesterday.|Yesterday it was warmer in the park than by the lake.|It was warmer in the park yesterday than by the lake.|Yesterday it was warmer in the park than at the lake.|It was warmer in the park than at the lake yesterday.|It was warmer in the park yesterday than at the lake.'),1,7],
+  ]),
+  ...linked(3,[
+    [choice(2,'Aida found my keys and gave ___ back to me.', ['them','they','it'],
+      bi('“Keys” is plural. Which form can receive an action?', 'Keys стоит во множественном числе. Какая форма обозначает объект действия?')),6,4],
+    [change(2,'Replace the group and the name with pronouns. “My friends made a card for Leo.”',
+      'They made a card for him.'),6,4],
+    [write(2,'Describe a favour someone did for you last week. Use a subject pronoun, an object pronoun and an irregular past verb.',
+      'Расскажи об услуге, которую тебе оказали на прошлой неделе. Используй две формы личных местоимений и неправильный глагол в прошлом.'),6],
+  ]),
+  ...linked(4,[
+    [choice(2,'Someone left the room ___. No one heard a sound.', ['quietly','quiet','quieter'],
+      bi('Which word tells you how the person left?', 'Нужно показать, как совершалось действие.')),5,6],
+    [fix(2,'He told us the story very careful.', 'He told us the story very carefully.|He very carefully told us the story.'),3,6],
+    [write(3,'Write one sentence about a surprise at school. Include an interjection, a past action and a phrase of place.',
+      'Опиши неожиданность в школе одним предложением. Добавь междометие, действие в прошлом и указание места.'),6],
+  ]),
+  ...linked(5,[
+    [choice(4,'At eight, everybody ___ ready, but the classroom was locked.', ['was','were','are']),7,4],
+    [fix(3,'We didn’t tell nobody about the new plan.',
+      "We didn't tell anyone about the new plan.|We didn't tell anybody about the new plan.|We told nobody about the new plan.|We told no one about the new plan."),6,3],
+    [translate(4,'Кто-то оставил для нас записку. (Use a some- word, leave and note.)',
+      'Someone left a note for us.|Somebody left a note for us.|Someone left us a note.|Somebody left us a note.|Someone has left us a note.|Somebody has left us a note.|Someone has left a note for us.|Somebody has left a note for us.'),3,6],
+  ]),
+  ...linked(6,[
+    [gap(3,'Has anyone ___ my blue notebook? (take)','taken',
+      bi('In a question the subject can separate has from V3.', 'В вопросе подлежащее может стоять между has и V3.')),5,4],
+    [change(2,'Ask a yes/no question. “They took the shorter route yesterday.”',
+      'Did they take the shorter route yesterday?',
+      bi('Put the past tense on the auxiliary. Keep the comparative.', 'Вырази прошедшее время вспомогательным глаголом. Сохрани сравнение.')),2,3],
+    [write(3,'Report a recent discovery. Use have or has with found, a word ending in -thing and an adjective after it.',
+      'Сообщи о недавней находке. Используй have или has с found, слово на -thing и прилагательное после него.'),5,4],
+  ]),
+  ...linked(7,[
+    [gap(1,'These streets ___ quieter last night than they are now. Use be.', 'were'),2,3],
+    [order(3,'Was anyone in the garden when it began to rain?|When it began to rain, was anyone in the garden?',
+      bi('Begin the main question with be. Keep began to rain together.', 'Начни основную часть вопроса с be. Не разделяй began to rain.')),5,6,1],
+    [write(1,'Say where you were alone and where you and a friend were together yesterday. Use was, were and a conjunction in one sentence.',
+      'Сопоставь, где вчера был ты и где вы были вместе с другом. Используй was, were и союз в одном предложении.'),3,4],
+  ]),
+]
+
 export const mixed: Exercise[] = [
   mix(1, 7, change(2, 'Make it negative and move it to yesterday. “It is sunny today.”', 'It was not sunny yesterday.|Yesterday it was not sunny.')),
   mix(2, 1, gap(1, 'It was ___ yesterday than it is today. (hot)', 'hotter', bi('Hot follows the spelling rule for big.', 'В hot согласная удваивается, как в big.'))),
@@ -232,13 +298,14 @@ export const mixed: Exercise[] = [
   mix(5, 6, order(2, 'Has anyone taken my pen?')),
   mix(6, 5, write(3, 'Use someone and has taken in a sentence.', 'Составь предложение со словами someone и has taken.')),
   mix(7, 1, translate(3, 'Вчера было жарко? (Use it.)', 'Was it hot yesterday?')),
+  ...connections,
 ]
 export const drill = group(6, verbs.flatMap(([base, past, participle]) => [
   gap(2, 'Give V2 (past simple) of “' + base + '”.', past),
   gap(3, 'Give V3 (past participle) of “' + base + '”.', participle),
 ]), 'verbs')
 
-export const tasks = [...practice, ...mixed, ...drill, ...exam]
+export const tasks = [...practice, ...mixed, ...drill, ...exam, ...studioTasks]
 export const byTask = new Map(tasks.map(t => [t.id, t]))
 export const forUnit = (id: UnitId) => practice.filter(q => q.unit === id)
 

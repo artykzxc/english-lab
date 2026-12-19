@@ -1,0 +1,47 @@
+.lab-intro{margin-top:-10px}
+.live-slide .lab-heading{margin-bottom:clamp(14px,2.3vh,36px)}
+.live-slide .lab-heading h1{margin-bottom:0}
+.prediction-lab{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start;font-size:1rem}
+.prediction-lab .eyebrow{color:var(--accent)}
+.prediction-scene .row{margin-bottom:14px}
+.prediction-scene h3{font-size:1.45rem}
+.experiment-count{display:inline-flex;align-items:center;gap:8px;color:var(--accent);font-weight:700}
+.experiment{background:var(--tint);padding:clamp(16px,1.62vw,32px);border-radius:16px}
+.experiment-text{font:500 1.35em/1.8 var(--serif);margin:12px 0 17px;color:var(--ink);overflow-wrap:anywhere}
+.experiment-text b{display:inline;padding:1px 7px;background:var(--card);color:var(--accent);border-bottom:2px solid var(--accent);border-radius:5px;box-decoration-break:clone}
+.experiment-text b.missed{background:var(--red-soft);color:var(--red);border-color:var(--red)}
+.experiment-text b.complete{color:var(--green);border-color:var(--green)}
+.experiment-text .say{display:inline-flex;vertical-align:middle;margin-left:8px}
+.experiment form,.reason-list,.reason-followup{display:grid;gap:12px}
+.option-strip{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.option-strip>span,.reason-list button>span:first-child{display:grid;place-items:center;background:var(--card);border-radius:50%;font-weight:700;color:var(--accent);min-width:26px;height:26px;font-size:.88em}
+.option-strip button,.reason-list button{background:var(--card);color:var(--ink);border:1px solid var(--line2);border-radius:10px;padding:8px 12px;font-weight:650;min-height:42px}
+.option-strip button:not(:disabled):hover,.reason-list button:not(:disabled):hover{border-color:var(--accent)}
+.option-strip button[aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--accent);color:var(--accent);border-color:var(--accent)}
+.experiment form .btn{justify-self:start;margin-top:4px}
+.prediction-hint{font-size:.95em;line-height:1.45;color:var(--red);background:var(--red-soft);padding:10px;border-radius:9px}
+.prediction-hint svg{display:inline;vertical-align:middle}
+.reason-list button{display:flex;align-items:center;gap:10px;text-align:left;font-weight:550;padding:12px 14px;line-height:1.4}
+.reason-list button>span:first-child{background:var(--soft)}
+.reason-list button.solved{opacity:1;background:var(--green-soft);border-color:var(--green);color:var(--green)}
+.reason-list button.missed{background:var(--red-soft);border-color:var(--red)}
+.reason-followup p{font-weight:600}
+.live-slide .prediction-lab{font-size:clamp(1.05rem,1.35vw,1.8rem);gap:3vw;align-items:center}
+.live-slide .prediction-scene .story-views button,.live-slide .prediction-scene figcaption{font-size:1em}
+.live-slide .prediction-scene h3{font-size:1.45em}
+.live-slide .option-strip button{min-height:46px}
+@media(max-width:960px){
+  .prediction-lab{grid-template-columns:1fr;gap:14px}
+  .prediction-scene{max-width:600px;width:100%;margin:auto}
+  .prediction-scene .story-figure figcaption{margin-bottom:0}
+  .live-slide .lab-heading{align-items:start}
+}
+@media(max-width:560px){
+  .lab-heading .segments{width:100%}
+  .lab-heading .segments button,.live-slide .lab-heading .segments button{font-size:.88rem;padding-inline:7px}
+  .experiment-text{font-size:1.15em}
+  .experiment{padding:12px}
+  .option-strip button{padding:6px 8px;font-size:.9rem}
+  .reason-list button{padding:10px}
+  .experiment .btn{white-space:normal}
+}

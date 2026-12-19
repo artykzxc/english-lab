@@ -1,16 +1,29 @@
+import { useState } from 'react'
+import { type UnitId } from '../engine/model.ts'
+import { byTask } from '../content/exercises.ts'
 import { workbookFile } from '../engine/assets.ts'
 import { ArrowRight, Download, FileText, NotebookPen, Printer } from 'lucide-react'
 import { Engraving } from '../art/Engraving.tsx'
-import { PageHead, Russian } from '../components/ui.tsx'
+import { PageHead, Russian, UnitSelect } from '../components/ui.tsx'
 import { useApp } from '../components/context.tsx'
 import { RevisionEditor } from '../components/Revision.tsx'
-import { ownWork } from '../engine/progress.ts'
+import { ownWork, revised, writingKey, when } from '../engine/progress.ts'
 import { AcademicFields } from './Settings.tsx'
 import { ResponseDetail, TestResult } from './Assessment.tsx'
 
 export function Portfolio() {
   const {data} = useApp()
   const written = ownWork(data)
+  const [unit,setUnit]=useState<UnitId|0>(0)
+  const [filter,setFilter]=useState('')
+  const [limit,setLimit]=useState(10)
+  const shown=written.filter(row=>{
+    if (unit && byTask.get(row.task)!.unit!==unit) return false
+    if (filter==='draft') return data.revisionDrafts?.[writingKey(row)]
+    if (filter==='revised') return revised(data,row)
+    if (filter==='original') return !revised(data,row)
+    return true
+  })
   return <>
     <PageHead kicker="English Language · Асанов Артык" title="Academic Portfolio" intro="Review your original sentences and prepare an A4 workbook."/>
     <div className="stack">
@@ -37,7 +50,23 @@ export function Portfolio() {
         <div className="row"><h2>Independent writing · {written.length}</h2>
           <a href="#/sentence/write" className="btn small secondary"><NotebookPen size={17}/>Write a sentence</a></div>
         <p>Only submitted sentences appear here. Guided models and unfinished drafts are excluded. All entries await teacher review.</p>
-        {written.length ? written.map((r,i)=><div key={r.at+'-'+i} className="written-entry"><ResponseDetail row={r}/><RevisionEditor row={r}/></div>) : <div className="notice"><FileText size={18}/>No independent submissions yet. The printed page has space for handwriting.</div>}
+        {!!written.length && <div className="tools">
+          <UnitSelect id={unit} onChange={v=>{setUnit(v);setLimit(10)}}/>
+          <label className="field"><span>Writing status</span>
+            <select value={filter} onChange={e=>{setFilter(e.target.value);setLimit(10)}}>
+              <option value="">All submissions</option>
+              <option value="original">First versions only</option>
+              <option value="revised">With revisions</option>
+              <option value="draft">Revision in progress</option>
+            </select>
+          </label>
+          <span className="muted">{shown.length} results</span>
+        </div>}
+        {shown.length ? shown.slice(0,limit).map(r=><div key={writingKey(r)} className="written-entry">
+          <small className="muted">{when(r.at)}</small>
+          <ResponseDetail row={r}/><RevisionEditor row={r}/>
+        </div>) : <div className="notice"><FileText size={18}/>{written.length?'No work matches these filters.':'No independent submissions yet. The printed page has space for handwriting.'}</div>}
+        {shown.length>limit && <button className="btn secondary" onClick={()=>setLimit(n=>n+10)}>Show more</button>}
       </section>
       {data.exams.length ? <TestResult paper={data.exams[0]} compact/> : <div className="panel flow">
         <h2>Final assessment</h2><p>No result yet.</p>

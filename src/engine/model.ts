@@ -30,14 +30,17 @@ export type Exercise = {
   hint: Bilingual
   level: 1 | 2 | 3
   related?: UnitId
+  others?: UnitId[]
 }
+export const taskTopics = (task:Exercise) => task.related?[task.unit,task.related,...(task.others??[])]:[task.unit]
 export type Verdict = 'correct' | 'incorrect' | 'pending'
 export interface ResponseRecord {
   task: string
   answer: string
   verdict: Verdict
 }
-export type Attempt = ResponseRecord & { at: number }
+export type Support = 'hint'|'model'
+export type Attempt = ResponseRecord & { at: number; reason?: string; support?: Support }
 export interface Paper {
   at: number
   responses: ResponseRecord[]
@@ -56,16 +59,16 @@ export type Settings = {
   institution: string
   date: string
 }
-export interface Revision {
-  at: number
-  answer: string
-  reason: string
-}
+export type RevisionDraft = { answer: string; reason: string }
+export type DatedVersion = RevisionDraft & { at: number }
+// Keeping the latest version in place makes pre-history v1 snapshots readable.
+export type Revision = DatedVersion & { earlier?: DatedVersion[] }
 export interface Progress {
   version: 1
   settings: Settings
   last?: { unit: UnitId; step: Step }
   done: string[]
+  predictions?: string[]
   favourites: string[]
   memory: Record<string, 'again' | 'known'>
   attempts: Attempt[]
@@ -73,6 +76,9 @@ export interface Progress {
   draft?: ExamDraft
   notes: Record<string, string>
   revisions?: Record<string, Revision>
+  revisionDrafts?: Record<string, RevisionDraft>
+  reasonDrafts?: Record<string, string>
+  reflections?: Record<string, string>
 }
 export const pad = (n: number) => String(n).padStart(2, '0')
 export const bi = (en: string, ru: string): Bilingual => ({ en, ru })

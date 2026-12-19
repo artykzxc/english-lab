@@ -1,5 +1,5 @@
 import { coverArt } from '../engine/assets.ts'
-import { ArrowRight, ArrowUpRight, BookOpen, Check, FileText, GraduationCap, Presentation, RotateCcw, Zap } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, BookOpen, Check, FileText, GraduationCap, NotebookPen, Presentation, RotateCcw, Zap } from 'lucide-react'
 import { Plate } from '../art/Plates.tsx'
 import { course, getUnit } from '../content/course.ts'
 import { pad, steps, type UnitId } from '../engine/model.ts'
@@ -70,6 +70,7 @@ export function Home() {
     </section>
     <div className="home-links">
       <a href="#/grammar"><BookOpen/>Grammar Library<ArrowUpRight/></a>
+      <a href="#/sentence/studio"><NotebookPen/>Writing Studio<ArrowUpRight/></a>
       <a href="#/portfolio"><FileText/>Academic Workbook<ArrowUpRight/></a>
       <a href="#/teacher"><Presentation/>Teacher Mode<ArrowUpRight/></a>
     </div>

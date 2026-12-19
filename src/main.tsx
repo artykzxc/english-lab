@@ -8,6 +8,7 @@ import './styles/learning.css'
 import './styles/record.css'
 import { Vocabulary } from './pages/Vocabulary.tsx'
 import { Assessment } from './pages/Assessment.tsx'
+import { Corrections } from './pages/Corrections.tsx'
 import { ProgressPage } from './pages/Progress.tsx'
 import { Settings } from './pages/Settings.tsx'
 import { Grammar, Lesson } from './pages/Lesson.tsx'
@@ -20,6 +21,7 @@ import { stopSpeech } from './engine/speech.ts'
 
 import { Portfolio } from './pages/Portfolio.tsx'
 
+const Writing = lazy(()=>import('./pages/Writing.tsx'))
 const Teacher = lazy(()=>import('./pages/Teacher.tsx'))
 const Workbook = lazy(()=>import('./pages/Workbook.tsx'))
 
@@ -40,11 +42,11 @@ function Screen({page, args}: {page: string; args: string[]}) {
     case 'path': return <Path/>
     case 'lesson': return <Lesson args={args}/>
     case 'grammar': return <Grammar args={args}/>
-    case 'sentence': return <SentenceLab mode={args[0]}/>
-    case 'practice': return <Studio mode={args[0]}/>
+    case 'sentence': return args[0]==='studio'?<Writing args={args}/>:<SentenceLab mode={args[0]}/>
+    case 'practice': return <Studio mode={args[0]} retry={args[1]}/>
     case 'vocabulary': return <Vocabulary args={args}/>
     case 'assessment': return <Assessment args={args}/>
-    case 'progress': return <ProgressPage/>
+    case 'progress': return args[0]==='corrections'?<Corrections/>:<ProgressPage/>
     case 'settings': return <Settings/>
     case 'portfolio': return <Portfolio/>
     default: return <div className="panel"><h1>Page not found</h1><a className="text-link" href="#/">Go home</a></div>
@@ -68,7 +70,7 @@ function Router() {
   }, [route])
   return <Boundary key={route}>
     <Suspense fallback={<p className="wrap view">Opening English Lab…</p>}>
-      {page==='teacher'?<Teacher/>:page==='workbook'?<Workbook/>:<Shell page={page}><Screen page={page} args={args}/></Shell>}
+      {page==='teacher'?<Teacher/>:page==='workbook'?<Workbook args={args}/>:<Shell page={page}><Screen page={page} args={args}/></Shell>}
     </Suspense>
   </Boundary>
 }

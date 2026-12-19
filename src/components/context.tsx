@@ -73,6 +73,7 @@ export function PresentationContext({children}: {children:ReactNode}) {
   const [russian,setRussian] = useState(false)
   return <Context.Provider value={{...app,
     data:{...app.data,settings:{...app.data.settings,russian}},
+    setData:()=>{},
     configure:patch=>{if(patch.russian!==undefined) setRussian(patch.russian)},
   }}>{children}</Context.Provider>
 }

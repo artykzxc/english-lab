@@ -74,6 +74,31 @@ export const anatomy = [
     token('from', 5, 'Shows the viewpoint.', 'Указывает, откуда смотрят.'),
     token('home.', 0, 'Names the place after from.', 'Называет место после from.'),
   ],
+  [
+    token('Hooray!', 7, 'The club is celebrating.', 'Так участники клуба выражают радость.'),
+    token('They', 1, 'This pronoun refers to the club members.', 'Местоимение заменяет участников клуба.'),
+    token('chose', 3, 'This is the past form of choose.', 'Вторая форма глагола choose.'),
+    token('bright', 2, 'It tells us what the colours were like.', 'Описывает цвета.'),
+    token('colours', 0, 'Names what they chose.', 'Называет то, что они выбрали.'),
+    token('and', 6, 'Links chose and worked.', 'Соединяет chose и worked.'),
+    token('worked', 3, 'Names the second past action.', 'Второе действие в прошлом.'),
+    token('carefully', 4, 'How did they work?', 'Как они работали?'),
+    token('at', 5, 'Introduces a place.', 'Вводит место действия.'),
+    token('home.', 0, 'A place named after at.', 'Название места после at.'),
+  ],
+  [
+    token('Oops!', 7, 'The speaker has noticed a mistake.', 'Говорящий заметил оплошность.'),
+    token('We', 1, 'The pronoun includes the speaker.', 'Местоимение включает говорящего.'),
+    token('spoke', 3, 'The first past action is speaking.', 'Первое действие в прошлом — речь.'),
+    token('too', 4, 'This adverb changes the degree of loudly.', 'Уточняет степень наречия loudly.'),
+    token('loudly', 4, 'Describes the way we spoke.', 'Показывает, как мы говорили.'),
+    token('and', 6, 'Links the two actions.', 'Соединяет два действия.'),
+    token('scared', 3, 'The second action affected the birds.', 'Второе действие было направлено на птиц.'),
+    token('small', 2, 'Describes the size of the birds.', 'Описывает размер птиц.'),
+    token('birds', 0, 'Names the creatures we scared.', 'Называет тех, кого мы напугали.'),
+    token('in', 5, 'Introduces the place where the birds were.', 'Вводит место, где были птицы.'),
+    token('trees.', 0, 'Names the plants after in.', 'Называет растения после in.'),
+  ],
 ]
 
 export const families = ['Some', 'Any', 'No', 'Every'] as const

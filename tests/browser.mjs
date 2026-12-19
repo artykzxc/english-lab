@@ -1,3 +1,6 @@
+import {defenceChecks} from './defence.mjs'
+import {predictionChecks} from './predictions.mjs'
+import {boardChecks} from './live-board.mjs'
 import {writingChecks} from './writing.mjs'
 import {featureChecks} from './features.mjs'
 import {courseChecks} from './course.mjs'
@@ -13,6 +16,9 @@ await withApp(async (browser, url) => {
   await offlineChecks(browser)
   await featureChecks(browser,url)
   await writingChecks(browser,url)
+  await boardChecks(browser,url)
+  await defenceChecks(browser,url)
+  await predictionChecks(browser,url)
   await courseChecks(browser,url)
   const page = await browser.newPage({reducedMotion:'reduce'})
   const errors=[]

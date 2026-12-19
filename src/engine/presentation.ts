@@ -28,3 +28,12 @@ export function sectionFor(index:number):string {
 }
 export const swipeDirection = (x:number,y:number) =>
   Math.abs(x)>60 && Math.abs(x)>1.5*Math.abs(y) ? (x<0?1:-1) : 0
+
+// A focused defence reuses the existing slides, including the real results.
+export function defencePath(topic?:Unit['id']): number[] {
+  return slides.flatMap((s,i)=>{
+    if (!topic) return [i]
+    if ('unit' in s) return s.unit.id===topic ? [i] : []
+    return s.kind==='ordering' ? [] : [i]
+  })
+}

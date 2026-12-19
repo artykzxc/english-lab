@@ -10,6 +10,7 @@ import { go, lessonLink, useApp } from '../components/context.tsx'
 import { ArrowLink, Both, PageHead, Russian, Say, Sentence } from '../components/ui.tsx'
 import { Reference } from '../components/Reference.tsx'
 import { Lab } from '../components/Labs.tsx'
+import { stories } from '../content/stories.ts'
 import { PracticeSet } from '../components/Exercises.tsx'
 
 const explore = [
@@ -78,13 +79,13 @@ function Learn({unit,next}: {unit:Unit;next:()=>void}) {
     <div className="end-row"><button className="btn primary" onClick={next}>Mark as studied &amp; explore <ArrowRight size={18}/></button></div>
   </div>
 }
-function Explore({unit,next}: {unit:Unit;next:()=>void}) {
+function Explore({unit,next,predict}: {unit:Unit;next:()=>void;predict:boolean}) {
   const [title,hint,ru] = explore[unit.id-1]
   const [touched,setTouched] = useState(hasStep(useApp().data,unit.id,'Explore'))
   return <div className="reading-width stack">
     <div className="panel stack">
-      <div><h2>{title}</h2><p className="muted">{hint}<Russian>{ru}</Russian></p></div>
-      <Lab id={unit.id} onExplore={()=>setTouched(true)}/>
+      <Lab id={unit.id} heading={<h2>{title}</h2>} intro={<p className="lab-intro muted">{hint}<Russian>{ru}</Russian></p>}
+        onExplore={()=>setTouched(true)} predict={predict}/>
     </div>
     <div className="row">
       <a className="text-link" href={lessonLink(unit.id)}><ArrowLeft size={16}/>Read the rule</a>
@@ -92,6 +93,11 @@ function Explore({unit,next}: {unit:Unit;next:()=>void}) {
     </div>
     {!touched && <p className="muted small-text">Try a control in the lab to complete this step.<Russian>Выполни действие в лаборатории, чтобы завершить шаг.</Russian></p>}
     {unit.id===6 && <a className="text-link" href="#/practice/verbs"><Repeat2 size={17}/>Open the irregular verb drill</a>}
+    <section className="panel row">
+      <div><div className="eyebrow">Writing Studio</div><h3>{stories[unit.id].title}</h3>
+        <p className="muted"><Both text={stories[unit.id].context}/></p></div>
+      <ArrowLink kind="secondary" href={'#/sentence/studio/'+unit.id+'/1'}>Write about a scene</ArrowLink>
+    </section>
     <section className="panel"><Models unit={unit} open/></section>
   </div>
 }
@@ -132,7 +138,7 @@ export function Lesson({args}: {args:string[]}) {
         <span>{hasStep(data,id,s)?<Check size={17} aria-label="Completed"/>:i+1}</span>{s}</a>)}
     </nav>
     {step==='Learn' && <Learn unit={unit} next={advance}/>}
-    {step==='Explore' && <Explore unit={unit} next={advance}/>}
+    {step==='Explore' && <Explore unit={unit} next={advance} predict={args[2]==='predict'}/>}
     {queue && <div className="reading-width stack">
       {!summary && <section className="panel">
         <PracticeSet list={queue} onFinish={advance} onDone={recordStep}
@@ -148,6 +154,7 @@ export function Lesson({args}: {args:string[]}) {
         <div className="actions">
           {missing ? <ArrowLink href={lessonLink(id,missing)}>Finish {missing}</ArrowLink> :
             <ArrowLink href={nextId?lessonLink(nextId):'#/assessment'}>{nextId?'Next module':'Final assessment'}</ArrowLink>}
+          <a className="btn secondary" href={'#/sentence/studio/'+id+'/1'}>Writing Studio</a>
           <a href="#/progress" className="btn secondary">My progress</a>
         </div>
       </section>}

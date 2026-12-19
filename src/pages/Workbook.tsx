@@ -3,8 +3,10 @@ import { ArrowLeft, ChevronLeft, ChevronRight, Printer } from 'lucide-react'
 import { byTask, exam, forUnit } from '../content/exercises.ts'
 import { course } from '../content/course.ts'
 import { parts, pronouns } from '../content/tables.ts'
-import { pad, type Attempt, type Exercise, type Progress, type Unit } from '../engine/model.ts'
-import { byUnit, courseStats, ownWork, revised, total, when } from '../engine/progress.ts'
+import { pad, type Attempt, type DatedVersion, type Exercise, type Progress, type Unit } from '../engine/model.ts'
+import { byUnit, courseStats, ownWork, revised, total, when, writingKey } from '../engine/progress.ts'
+import { discussion } from '../content/discussion.ts'
+import { versions } from '../engine/revisions.ts'
 import { Engraving, InkIcon } from '../art/Engraving.tsx'
 import { useApp } from '../components/context.tsx'
 import { Both, FocusText, Language, Russian } from '../components/ui.tsx'
@@ -131,8 +133,8 @@ function writingPages(data:Progress) {
   let load=0
   for (const r of ownWork(data)) {
     const note=revised(data,r)
-    const weight=4+Math.ceil(r.answer.length/36)+(note?3+Math.ceil(note.answer.length/36)+Math.ceil(note.reason.length/30):0)
-    if (load+weight>33) {pages.push([]);load=0}
+    const weight=4+Math.ceil(r.answer.length/36)+(r.reason?2+Math.ceil(r.reason.length/30):0)+(note?3+Math.ceil(note.answer.length/36)+Math.ceil(note.reason.length/30):0)
+    if (load && load+weight>33) {pages.push([]);load=0}
     pages[pages.length-1].push(r)
     load+=weight
   }
@@ -147,8 +149,9 @@ function Independent({rows}: {rows:Attempt[]}) {
       <p>Written by the student and reproduced as submitted. Awaiting teacher review.</p>
       <div className="student-work">
         {rows.map((r,i)=><div key={i}>
-          <div className="print-label">{course[byTask.get(r.task)!.unit-1].title} · {r.task.startsWith('final')?'Assessment':'Practice'} · {when(r.at)}</div>
+          <div className="print-label">{course[byTask.get(r.task)!.unit-1].title} · {r.task.startsWith('final')?'Assessment':r.task.startsWith('studio')?'Writing Studio':'Practice'} · {when(r.at)}</div>
           <p>{r.answer}</p>
+          {r.reason && <p><b>My explanation</b> · {r.reason}</p>}
           {revised(data,r) && <div className="printed-revision">
             <p><b>My revision</b> · {revised(data,r)?.answer}</p>
             {revised(data,r)?.reason&&<p><b>Reason</b> · {revised(data,r)?.reason}</p>}
@@ -259,11 +262,66 @@ function sheetsFor(data:Progress):Sheet[] {
   pages[1].content=<Contents sheets={pages}/>
   return pages
 }
-export default function Workbook() {
+function DefenceSheet({row,page}:{row:Attempt;page:DatedVersion}) {
+  const task=byTask.get(row.task)!
+  const unit=course[task.unit-1]
+  const {data}=useApp()
+  const history=versions(data,row)
+  const index=history.findIndex(v=>v.at===page.at&&v.answer===page.answer)
+  const long=row.answer.length+page.answer.length+(row.reason?.length??0)+page.reason.length>460
+  return <div className={'oral-sheet'+(long?' dense':'')}>
+    <div className="oral-title">
+      <div><div className="print-label">Independent writing · Module {pad(task.unit)}</div>
+        <h2>{unit.topic}</h2></div>
+      <InkIcon id={task.unit}/>
+    </div>
+    <div className="oral-brief"><b>{task.prompt}</b><Russian>{task.hint.ru}</Russian></div>
+    <div className="oral-copy">
+      <div className="print-label">First version · {when(row.at)}</div>
+      <p>{row.answer}</p>
+      {row.reason&&<p className="oral-reason"><b>My explanation</b> · {row.reason}</p>}
+    </div>
+    {index>0?<div className="oral-copy next">
+      <div className="print-label">My revision · V{index+1} · {when(page.at)}</div>
+      <p>{page.answer}</p>
+      {page.reason&&<p className="oral-reason"><b>Why I changed it</b> · {page.reason}</p>}
+    </div>:<div className="oral-copy next">
+      <div className="print-label">Rewrite one detail and explain your decision</div>
+      <Lines n={3}/>
+    </div>}
+    <div className="print-callout"><h3>Question for discussion</h3><Both text={discussion(task.unit*2).ask}/></div>
+    <div className="oral-review">
+      <h3>Teacher feedback</h3>
+      <table><thead><tr><th>What the student can explain</th><th>Clear</th><th>Revisit</th></tr></thead>
+        <tbody>
+          {['How the words fit the situation','Why the grammar works','What changed in the new version'].map(item=>
+            <tr key={item}><td>{item}</td><td><i/></td><td><i/></td></tr>)}
+        </tbody>
+      </table>
+    </div>
+    <div className="print-bottom"><h3>One next step</h3><Lines n={2}/></div>
+  </div>
+}
+
+export default function Workbook({args}:{args:string[]}) {
+  const {data}=useApp()
+  const single=args[0]==='defence'
+  const row=single?ownWork(data).find(r=>writingKey(r)===args[1]):undefined
+  if (single&&!row) return <main className="wrap view flow" id="main" tabIndex={-1}>
+    <h1>Writing sample unavailable</h1>
+    <p>Open a submitted sentence in this profile to print its discussion sheet.</p>
+    <a className="btn secondary" href="#/portfolio">Portfolio</a>
+  </main>
+  return <Preview row={row}/>
+}
+
+function Preview({row}:{row?:Attempt}) {
   const {data} = useApp()
   const [index,setIndex] = useState(0)
   const frame = useRef<HTMLDivElement>(null)
-  const pages = sheetsFor(data)
+  const list=row?versions(data,row):[]
+  const [edition,setEdition]=useState(list.length-1)
+  const pages:Sheet[] = row?[{title:'Discussion sheet',content:<DefenceSheet row={row} page={list[edition]}/>}]:sheetsFor(data)
   const [scale,setScale] = useState(1)
   useEffect(()=>{
     const el=frame.current!
@@ -277,11 +335,16 @@ export default function Workbook() {
     <div className="preview-top no-print">
       <a href="#/portfolio" className="btn secondary small"><ArrowLeft size={17}/>Portfolio</a>
       <div className="inline preview-pages">
+        {row?list.length>1?<label><span className="sr-only">Revision to print</span>
+          <select aria-label="Revision to print" value={edition} onChange={e=>setEdition(+e.target.value)}>
+            {list.map((v,i)=>i>0&&<option key={i} value={i}>Original + V{i+1} · {when(v.at)}</option>)}
+          </select>
+        </label>:<b>Discussion sheet · A4</b>:<>
         <button className="icon-button" disabled={!index} aria-label="Previous page" onClick={()=>setIndex(index-1)}><ChevronLeft/></button>
         <label><span className="sr-only">Preview page</span><select aria-label="Preview page" value={index} onChange={e=>setIndex(+e.target.value)}>
           {pages.map((s,i)=><option key={i} value={i}>{pad(i+1)} / {pages.length} · {s.title}</option>)}
         </select></label>
-        <button className="icon-button" disabled={index===pages.length-1} aria-label="Next page" onClick={()=>setIndex(index+1)}><ChevronRight/></button>
+        <button className="icon-button" disabled={index===pages.length-1} aria-label="Next page" onClick={()=>setIndex(index+1)}><ChevronRight/></button></>}
       </div>
       <div className="inline preview-actions"><Language/><button className="btn primary small" onClick={async()=>{await document.fonts.ready;window.print()}}><Printer size={17}/>Print / Save as PDF</button></div>
     </div>
@@ -289,7 +352,7 @@ export default function Workbook() {
       <div className="book-scale" style={{height:`${296.6*scale}mm`}}>
         <div className="book-pages" style={{transform:`scale(${scale})`}}>
           {pages.map((s,i)=><article key={i} className={'sheet '+(s.variant||'')+(i===index?' current':'')} aria-label={s.title}>
-            {i>0&&<header><b>English Lab</b><i/><span>Academic Workbook</span></header>}
+            {(i>0||row)&&<header><b>English Lab</b><i/><span>{row?'Discussion sheet':'Academic Workbook'}</span></header>}
             <div className="sheet-content">{s.content}</div>
             <footer><span>{author}</span><span>English Language</span><strong>{pad(i+1)} / {pages.length}</strong></footer>
           </article>)}

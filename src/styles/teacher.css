@@ -165,3 +165,27 @@
   .slide-author{font-size:1rem}
 }
 
+
+.title-slide .defence-choice{margin-top:2.8vh;min-height:44px;color:#1e406b;border-color:#c6b68f;background:#fffaf0d9;font-size:clamp(.95rem,1.15vw,1.45rem)}
+.title-slide .defence-choice:hover{background:white}
+.deck-indicator .discuss-button{color:var(--blue);font-size:clamp(.93rem,1.2vw,1.22rem);gap:7px}
+.deck-indicator .discuss-button svg{width:21px;height:21px}
+dialog.slide-list.panel{max-width:min(94vw,860px);max-height:90dvh}
+.route-controls{margin:12px 0}
+.slide-list .defence-intro{font-size:1.06rem;margin:14px 0}
+.slide-list.short nav{gap:10px;margin-bottom:18px}
+.slide-list.short nav button{border:1px solid var(--line);background:var(--surface)}
+.slide-list.short nav button:hover{background:var(--blue-soft)}
+.slide-list.short nav svg{height:48px;width:58px;color:#233d5c;border-radius:10px;background:#fffaf0}
+.discussion-content{margin-top:18px}
+.discussion-content h3{font-size:clamp(1.35rem,2.1vw,2.4rem);line-height:1.45}
+.discussion-content details{padding:16px 20px;background:var(--blue-soft);border-radius:12px}
+.discussion-content summary{font-weight:650;color:var(--blue)}
+.discussion-content p{margin-top:12px;font-size:1.15rem}
+@media(max-width:760px){
+  .deck-indicator{gap:4px}
+  .deck-indicator .discuss-button span{display:none}
+  .deck-indicator .discuss-button{padding:8px}
+  .slide-list.short nav svg{height:35px;width:42px}
+  .title-slide .defence-choice{font-size:.87rem;padding:7px 11px;margin-top:15px}
+}

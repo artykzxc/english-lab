@@ -45,3 +45,18 @@ test('short answers, matches and word ordering receive feedback for their own fo
   assert.equal(check('practice-7-6','He was busy?').code,'inversion')
   assert.doesNotMatch(check('practice-1-11','sun').en,/subject pronoun|punctuation/)
 })
+
+import { assignmentCues } from '../src/engine/feedback.ts'
+test('brief reminders distinguish missing instructions from grammatical problems',()=>{
+  const t=byTask.get('studio-1-3')
+  assert.equal(assignmentCues(t,'It is warm today.').length,1)
+  assert.equal(languageCues('It is warm today.').length,0)
+  assert.deepEqual(assignmentCues(t,'It is warmer today than it was yesterday.'),[])
+  assert.deepEqual(assignmentCues(byTask.get('studio-6-3'),"We've chosen the best photo."),[])
+  for (const s of ['Yesterday was sunny.', 'I have felt happy since yesterday.', 'I have seen someone who left yesterday.']) {
+    assert.deepEqual(languageCues(s),[],s)
+  }
+  for (const [s,code] of [['I have made a plan yesterday.','perfect-time'],['He don’t understand.','do-agreement'],['She doesn’t helps him.','do-base']]) {
+    assert.equal(languageCues(s)[0].code,code,s)
+  }
+})

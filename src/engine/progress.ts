@@ -18,12 +18,18 @@ export const timeline = (p: Progress): Attempt[] => [
 export const ownWork = (p: Progress) => timeline(p).filter(r => byTask.get(r.task)?.format === 'Write')
 export const writingKey = (row:Attempt) => row.task+'@'+row.at
 export const revised = (p:Progress,row:Attempt) => p.revisions?.[writingKey(row)]
-export function toReview(p: Progress) {
+function latestChecked(p:Progress) {
   const last = new Map<string, Attempt>()
   for (const record of timeline(p)) {
     if (record.verdict !== 'pending' && !last.has(record.task)) last.set(record.task, record)
   }
-  return [...last.values()].filter(r => r.verdict === 'incorrect').map(r => byTask.get(r.task)!)
+  return [...last.values()]
+}
+export function toReview(p:Progress) {
+  return latestChecked(p).filter(r=>r.verdict==='incorrect').map(r=>byTask.get(r.task)!)
+}
+export function tryAlone(p:Progress) {
+  return latestChecked(p).filter(r=>r.verdict==='correct' && r.support).map(r=>byTask.get(r.task)!)
 }
 export const stepKey = (unit: UnitId, step: Step) => unit + '-' + step
 export const hasStep = (p: Progress, unit: UnitId, step: Step) => p.done.includes(stepKey(unit, step))

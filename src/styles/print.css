@@ -118,3 +118,23 @@
 .printed-revision{margin-top:2mm;border-left:.4mm solid #967030;padding-left:3mm}
 .printed-revision p{font:400 10pt/1.4 var(--body)}
 .printed-revision p+p{margin-top:1mm}
+
+.oral-sheet{display:flex;flex-direction:column;min-height:0;flex:1}
+.oral-title{display:flex;justify-content:space-between;align-items:start;gap:4mm}
+.oral-title svg{flex:none;width:25mm;height:20mm;color:var(--blue)}
+.oral-title h2{margin-bottom:3mm}
+.oral-brief{padding-bottom:4mm;margin-bottom:5mm;border-bottom:.3mm solid var(--line)}
+.oral-copy{margin-bottom:4mm;overflow-wrap:anywhere}
+.oral-copy p{font:500 12.4pt/1.42 var(--serif);margin-top:1.8mm}
+.oral-copy .oral-reason{font:400 10.6pt/1.4 var(--body)}
+.oral-copy.next .print-label{color:#086c57}
+.oral-sheet .print-callout{margin-top:1mm}
+.oral-review{margin-top:3mm}
+.oral-review table{margin-top:1.8mm}
+.oral-review i{display:inline-block;width:3.2mm;height:3.2mm;border:.28mm solid var(--line2);vertical-align:middle}
+.oral-review :is(td,th):not(:first-child){text-align:center;width:24mm}
+.oral-sheet.dense .oral-copy p{font-size:10pt;line-height:1.32}
+.oral-sheet.dense .oral-reason{font-size:9.4pt}
+.oral-sheet.dense .oral-copy,.oral-sheet.dense .oral-brief{margin-bottom:2.5mm}
+.oral-sheet.dense .writing-lines i{height:7mm}
+.oral-sheet.dense .oral-review :is(th,td){padding-block:1.3mm}

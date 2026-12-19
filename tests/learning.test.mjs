@@ -55,10 +55,10 @@ test('complete grammar tables',()=>{
 })
 
 test('all exercises have unique IDs, usable choices, help and checkable keys',()=>{
-  assert.equal(tasks.length,188)
+  assert.equal(tasks.length,237)
   assert.equal(byTask.size,tasks.length)
   assert.equal(practice.length,112)
-  assert.equal(mixed.length,14)
+  assert.equal(mixed.length,35)
   assert.equal(drill.length,20)
   for (const id of ids) {
     const tasks=forUnit(id)
